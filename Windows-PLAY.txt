@@ -1,0 +1,12 @@
+恶魔轮盘赌 — Windows x64 版
+
+把整个 ZIP 解压后，双击 card_duel_qt.exe 启动图形版。
+请保留所有 DLL、platforms 等子目录，不能只复制 EXE。
+card_duel_cli.exe 是终端版，可在终端先执行 chcp 65001 再运行，以正确显示中文。
+
+标准模式连赢三轮解锁无尽模式。无尽每赢第 N 轮获得 100 × N 游戏币。
+长期存档保留无尽解锁状态及最高通过轮数，本局奖金不写入存档。
+图形版存档位于 %LOCALAPPDATA%\CardDuel\records.json。
+
+本包包含 Qt 及其依赖的动态库，相关许可文本位于 licenses 目录。
+游戏源码及构建脚本位于原项目 CardDuel 文件夹。
