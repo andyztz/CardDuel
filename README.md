@@ -1,43 +1,35 @@
-# CardDuel
+# 恶魔轮盘赌（CardDuel）
 
-一款用 C++ 面向对象方法实现的桌面小游戏，灵感来自独立游戏《Buckshot Roulette》（恶魔轮盘）。玩家与 AI 荷官轮流使用一把装有实弹与空包弹的霰弹枪博弈，可以选择朝对方或朝自己开枪，并使用道具改变局势。
+一个使用 C++17 和 Qt 6 Widgets 编写的双人回合制游戏，包含图形界面版和终端版。
 
-## 玩法
+## 游戏内容
 
-- 共 3 轮对局，生命值逐轮增加，先把对方生命打到 0 的一方赢下该轮。
-- 每轮开始时霰弹枪随机装填实弹与空包弹，双方都能看到两种子弹的数量，但不知道顺序。
-- 朝自己开枪打出空包弹时可以继续行动；打出实弹则扣生命并交换回合。
-- 6 种道具：放大镜（查看当前子弹）、锯子（下一发伤害翻倍）、啤酒（退出当前子弹）、香烟（恢复生命）、手铐（跳过对方回合）、逆转器（反转当前子弹）。
-- Qt 版支持战绩存档，记录保存在程序目录下的 `records.json`。
+- 标准模式：连续赢下三轮即可解锁无尽模式。
+- 无尽模式：每轮生命和奖励随轮数变化，失败后结束挑战。
+- 六种道具、荷官概率决策、回合日志与延时行动。
+- 图形版保存无尽模式解锁状态和最高通过轮数。
 
-## 项目结构
+## 构建
 
-核心逻辑与界面分离，命令行版与 Qt 图形版共用同一套规则代码：
+需要 C++17 编译器、CMake 和 Qt 6 Widgets。
 
-- `card_duel_core` 静态库：`Game`（对局状态与结算）、`Participant`（参与者）、`Shotgun`（装弹与射击）、`RoundRules`（轮次规则）、`Item` 及 6 个道具派生类（多态实现道具效果）。
-- 命令行版：`main.cpp`，不需要 Qt 即可编译运行。
-- Qt 图形版：`QtMain.cpp`（主窗口与交互）、`TableWidget`（牌桌绘制）、`SaveManager`（战绩存档）。
-
-## 编译运行
-
-需要 CMake 3.16+ 和支持 C++17 的编译器；图形版另需 Qt 6 Widgets。
-
-```bash
-cmake -S . -B build
-cmake --build build
-./build/card_duel_qt   # Qt 图形版
-./build/card_duel_cli  # 命令行版
+```powershell
+cmake -S . -B build -DCMAKE_PREFIX_PATH="C:/Qt/6.x.x/mingw_64"
+cmake --build build --config Release
 ```
 
-没有 Qt 环境时可以只编译命令行版：
+如果只需要终端版：
 
-```bash
-cmake -S . -B build -DBUILD_QT_GAME=OFF
-cmake --build build
-./build/card_duel_cli
+```powershell
+cmake -S . -B build-cli -DBUILD_QT_GAME=OFF
+cmake --build build-cli --config Release
 ```
 
-## 开发进度
+Windows MSYS2 UCRT64 用户可运行 `build-windows.ps1`；添加 `-Package` 会收集运行依赖并生成 ZIP。运行说明见 `Windows-PLAY.txt`。
 
-- v1：核心逻辑、命令行版与 Qt 图形版首版。
-- 后续计划：像素贴图前端与帧动画、开枪反馈效果、最终打包与演示。
+## 目录
+
+- `Game.*`、`Shotgun.*`、`Participant.*`、`Item.h`：游戏状态和规则。
+- `RoundRules.*`：弹药装填及荷官决策。
+- `QtMain.cpp`、`TableWidget.*`、`SaveManager.*`：图形界面、绘制和存档。
+- `main.cpp`：终端版入口。

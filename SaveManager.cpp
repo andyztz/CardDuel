@@ -31,7 +31,10 @@ GameRecords SaveManager::load()
     const auto object = document.object();
     const int rounds = object.value(QStringLiteral("bestEndlessRounds")).toInt();
     return {object.value(QStringLiteral("endlessUnlocked")).toBool(),
-            qMax(0, rounds)};
+            qMax(0, rounds),
+            qMax<qint64>(0, object.value(QStringLiteral("totalCoins")).toInteger()),
+            qBound(0, object.value(QStringLiteral("nextStandardRound")).toInt(), 3),
+            qMax(0, object.value(QStringLiteral("nextEndlessRound")).toInt())};
 }
 
 bool SaveManager::save(const GameRecords& records)
@@ -44,7 +47,10 @@ bool SaveManager::save(const GameRecords& records)
 
     const QJsonObject object{
         {QStringLiteral("endlessUnlocked"), records.endlessUnlocked},
-        {QStringLiteral("bestEndlessRounds"), records.bestEndlessRounds}
+        {QStringLiteral("bestEndlessRounds"), records.bestEndlessRounds},
+        {QStringLiteral("totalCoins"), records.totalCoins},
+        {QStringLiteral("nextStandardRound"), records.nextStandardRound},
+        {QStringLiteral("nextEndlessRound"), records.nextEndlessRound}
     };
     const auto data = QJsonDocument(object).toJson();
 

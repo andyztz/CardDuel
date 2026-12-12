@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(CardDuelVerification LANGUAGES CXX)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+add_subdirectory(.. game)
+add_executable(windows_smoke windows_smoke.cpp)
+target_link_libraries(windows_smoke PRIVATE card_duel_core Qt6::Widgets)

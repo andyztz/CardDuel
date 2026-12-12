@@ -1,8 +1,10 @@
-build/
-*.exe
-*.dll
-*.o
-*.obj
+/build*/
+/releases/
 records.json
-.vscode/
-.idea/
+*.exe
+/verification/build*/
+/verification/evidence/
+/verification/package-check-*/
+/verification/*.log
+/Windows-VERIFIED.txt
+/开发手册.wps

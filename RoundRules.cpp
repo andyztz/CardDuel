@@ -53,6 +53,17 @@ optional<Target> playDealerTurn(Game& game, bool giveItems, mt19937& randomEngin
         {
             useItem(ItemType::Cigarette);
         }
+        // 只剩实弹时直接进攻，留住第二发供手铐连击。
+        const int live = game.remainingShells(Shell::Live);
+        if (live > 0 && game.remainingShells(Shell::Blank) == 0)
+        {
+            const bool usedSaw = game.playerHealth() > 1 && useItem(ItemType::Saw).used;
+            if (live >= 2 && game.playerHealth() > (usedSaw ? 2 : 1))
+            {
+                useItem(ItemType::Handcuffs);
+            }
+            return Target::Opponent;
+        }
         if (game.playerHealth() <= 2 && chance(0.5))
         {
             useItem(ItemType::Handcuffs);

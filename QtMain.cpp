@@ -5,6 +5,7 @@
 #include <QApplication>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPixmap>
 #include <QPlainTextEdit>
@@ -195,7 +196,7 @@ public:
 
         menu_ = new QWidget;
         auto* menuLayout = new QVBoxLayout(menu_);
-        auto* standard = new QPushButton(QStringLiteral("标准模式"));
+        standardButton_ = new QPushButton;
         endlessButton_ = new QPushButton(QStringLiteral("无尽模式（未解锁）"));
         auto* recordsButton = new QPushButton(QStringLiteral("最佳纪录"));
         auto* rulesButton = new QPushButton(QStringLiteral("玩法说明"));
@@ -214,7 +215,7 @@ public:
         menuLayout->addWidget(prizeBadge, 0, Qt::AlignRight);  // 硬币和金额一起靠右。
         updateMenuPrize();
         menuLayout->addStretch();
-        menuLayout->addWidget(standard);
+        menuLayout->addWidget(standardButton_);
         menuLayout->addWidget(endlessButton_ );
         menuLayout->addWidget(recordsButton);  // 添加最佳纪录入口
         menuLayout->addWidget(rulesButton);
@@ -255,7 +256,9 @@ public:
             "一方生命归零即结束本轮。弹药用尽且本轮未结束时重新装填。\n"
             "\n游戏模式\n"
             "标准模式连赢三轮后解锁无尽模式。无尽模式每赢一轮可继续，输掉即结束。\n"
-            "无尽模式赢下第 N 轮获得 100 × N 游戏币，奖金在本局内累计。\n"
+            "无尽模式赢下第 N 轮获得 %2 × N 游戏币。每轮获胜后自动保存金币总额。\n"
+            "标准模式免费，通关奖励 %1 金币。新开无尽挑战需支付 %1 金币，续玩免费。\n"
+            "赢完一轮可返回菜单，之后从下一轮继续。对局中返回菜单视为投降。\n"
             "第 1 轮双方各有 2 点生命，第 2 轮各 3 点，第 3 轮起各 4 点。\n"
             "\n道具（第 2 轮起发放，使用道具不消耗行动权）\n"
             "放大镜：查看下一发类型，保留这发弹药。\n"
@@ -263,7 +266,7 @@ public:
             "啤酒：退掉下一发。\n"
             "香烟：恢复 1 点生命，最多恢复到本轮初始生命。\n"
             "手铐：跳过对方下一次本该获得的行动机会。\n"
-            "逆转器：把下一发实弹变为空包弹，或把空包弹变为实弹。"));
+            "逆转器：把下一发实弹变为空包弹，或把空包弹变为实弹。").arg(endlessEntryFee_).arg(endlessPrizePerRound_));
         auto* rulesBack = new QPushButton(QStringLiteral("返回主菜单"));
         rulesLayout->addWidget(rulesText);
         rulesLayout->addWidget(rulesBack);
@@ -290,20 +293,19 @@ public:
         resultLayout->addStretch();
         addWidget(resultPage_);
 
-        connect(standard, &QPushButton::clicked, this, [this] {
+        connect(standardButton_, &QPushButton::clicked, this, [this] {
             endlessMode_ = false;
-            round_ = 1;
+            round_ = qMax(1, records_.nextStandardRound);
             startRound();
         });
         connect(endlessButton_, &QPushButton::clicked, this, [this] {
             endlessMode_ = true;
-            round_ = 1;
-            endlessPrize_ = 0;  // 从主菜单开始新的无尽挑战。
-            updateMenuPrize();
+            round_ = qMax(1, records_.nextEndlessRound);
+            endlessPrize_ = endlessPrizePerRound_ * (round_ - 1) * round_ / 2;
             startRound();
         });
         connect(nextRound_, &QPushButton::clicked, this, [this] {
-            ++round_;
+            round_ = endlessMode_ ? records_.nextEndlessRound : records_.nextStandardRound;
             startRound();
         });
         connect(back, &QPushButton::clicked, this, [this] {
@@ -342,23 +344,63 @@ private:
     void updateMenuPrize()
     {
         menuPrizeLabel_->setText(
-            QStringLiteral("无尽累计奖金：%1 游戏币").arg(endlessPrize_));
+            QStringLiteral("累计金币：%1 游戏币").arg(records_.totalCoins));
     }
 
     void updateEndlessButton()
     {
+        standardButton_->setText(records_.nextStandardRound
+            ? QStringLiteral("继续标准挑战（第 %1 轮）").arg(records_.nextStandardRound)
+            : QStringLiteral("标准模式"));
         endlessButton_->setText(records_.endlessUnlocked
-            ? QStringLiteral("无尽模式") : QStringLiteral("无尽模式（未解锁）"));
+            ? (records_.nextEndlessRound
+                ? QStringLiteral("继续无尽挑战（第 %1 轮）").arg(records_.nextEndlessRound)
+                : QStringLiteral("无尽模式（入场 %1 金币）").arg(endlessEntryFee_))
+            : QStringLiteral("无尽模式（未解锁）"));
         endlessButton_->setEnabled(records_.endlessUnlocked);
     }
 
     void startRound()
     {
+        auto updated = records_;
+        int& checkpoint = endlessMode_ ? updated.nextEndlessRound : updated.nextStandardRound;
+        if (endlessMode_ && round_ == 1)
+        {
+            if (updated.totalCoins < endlessEntryFee_)
+            {
+                QMessageBox::information(this, QStringLiteral("金币不足"),
+                    QStringLiteral("入场需要 %1 金币。通关标准模式可以获得金币。").arg(endlessEntryFee_));
+                return;
+            }
+            updated.totalCoins -= endlessEntryFee_;
+        }
+        // 消耗轮间进度，避免退出正在进行的对局后重打这一轮。
+        if (checkpoint || (endlessMode_ && round_ == 1) || recordsNeedSaving_)
+        {
+            checkpoint = 0;
+            if (!SaveManager::save(updated))
+            {
+                QMessageBox::warning(this, QStringLiteral("存档失败"), QStringLiteral("无法保存进度，本轮尚未开始。"));
+                return;
+            }
+            records_ = updated;
+            recordsNeedSaving_ = false;
+            updateMenuPrize();
+            updateEndlessButton();
+        }
+
         const int health = round_ >= 3 ? 4 : round_ + 1;
         auto* gameTable = new GameWindow(health, round_ >= 2,
             [this](bool playerWon) {
                 finishRound(playerWon);
             });
+        auto* surrender = new QPushButton(QStringLiteral("投降并返回主菜单"), gameTable);
+        gameTable->layout()->addWidget(surrender);
+        connect(surrender, &QPushButton::clicked, gameTable, [this, gameTable] {
+            setCurrentWidget(menu_);
+            removeWidget(gameTable);
+            gameTable->deleteLater();  // 销毁牌桌时，绑定到它的荷官计时器回调也会取消。
+        });
 
         addWidget(gameTable);
         setCurrentWidget(gameTable);
@@ -367,8 +409,12 @@ private:
     void finishRound(bool playerWon)
     {
         auto* finishedTable = currentWidget();  // 记住刚打完的游戏桌
-        bool recordsChanged = false;
         const bool hasNextRound = playerWon && (endlessMode_ || round_ < 3);
+        if (hasNextRound)
+        {
+            (endlessMode_ ? records_.nextEndlessRound : records_.nextStandardRound) = round_ + 1;
+        }
+        bool recordsChanged = hasNextRound;
 
         if (endlessMode_)
         {
@@ -381,8 +427,13 @@ private:
             }
 
             // 本轮获胜才计入奖金，轮次越高奖励越多。
-            const qint64 roundPrize = playerWon ? qint64{100} * round_ : 0;
+            const qint64 roundPrize = playerWon ? endlessPrizePerRound_ * round_ : 0;
             endlessPrize_ += roundPrize;
+            if (playerWon)
+            {
+                records_.totalCoins += roundPrize;
+                recordsChanged = true;  // 即使没有刷新最高纪录，也要保存金币。
+            }
             updateMenuPrize();
 
             const auto summary = playerWon
@@ -390,7 +441,7 @@ private:
                     .arg(round_).arg(roundPrize)
                 : QStringLiteral("无尽模式结束，通过了 %1 轮。").arg(completedRounds);
             resultText_->setText(summary
-                + QStringLiteral("\n累计奖金：%1 游戏币。").arg(endlessPrize_)
+                + QStringLiteral("\n本局累计奖金：%1 游戏币。").arg(endlessPrize_)
                 + QStringLiteral("\n最佳纪录：%1 轮。").arg(records_.bestEndlessRounds));
         }
         else if (!playerWon)
@@ -404,11 +455,13 @@ private:
         }
         else
         {
-            resultText_->setText(QStringLiteral("连赢三轮，标准模式通关！"));
-            recordsChanged = !records_.endlessUnlocked;  // 首次解锁才算纪录变化
+            resultText_->setText(QStringLiteral("连赢三轮，标准模式通关！\n通关奖励：%1 游戏币。").arg(endlessEntryFee_));
+            records_.totalCoins += endlessEntryFee_;
+            recordsChanged = true;
             records_.endlessUnlocked = true;
-            updateEndlessButton();  // 启用主菜单的无尽按钮
+            updateMenuPrize();
         }
+        updateEndlessButton();
 
         if (recordsChanged)
         {
@@ -436,11 +489,14 @@ private:
     QWidget* resultPage_;
     QLabel* resultText_;
     QPushButton* nextRound_;
+    QPushButton* standardButton_;
     int round_ = 1;
     QPushButton* endlessButton_ = nullptr;
     bool endlessMode_ = false;
     QLabel* menuPrizeLabel_;
     qint64 endlessPrize_ = 0;  // 当前无尽挑战的累计奖金。
+    static constexpr qint64 endlessEntryFee_ = 200;
+    static constexpr qint64 endlessPrizePerRound_ = 50;
 };
 
 int main(int argc, char* argv[])
