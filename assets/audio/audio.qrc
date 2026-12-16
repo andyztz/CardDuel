@@ -1,0 +1,23 @@
+<RCC>
+  <qresource prefix="/audio">
+    <file>bgm_horror_loop_5.ogg</file>
+    <file>sfx_dealer_hit.wav</file>
+    <file>sfx_dealer_laugh.wav</file>
+    <file>sfx_dry_fire.wav</file>
+    <file>sfx_heartbeat.wav</file>
+    <file>sfx_item_beer.wav</file>
+    <file>sfx_item_cigarette.wav</file>
+    <file>sfx_item_handcuffs.wav</file>
+    <file>sfx_item_inverter.wav</file>
+    <file>sfx_item_magnifier.wav</file>
+    <file>sfx_item_saw.wav</file>
+    <file>sfx_lens.wav</file>
+    <file>sfx_lose.wav</file>
+    <file>sfx_pump.wav</file>
+    <file>sfx_reload.wav</file>
+    <file>sfx_shell_load.wav</file>
+    <file>sfx_shotgun_fire.wav</file>
+    <file>sfx_turn.wav</file>
+    <file>sfx_win.wav</file>
+  </qresource>
+</RCC>

@@ -1,0 +1,39 @@
+<RCC>
+ <qresource prefix="/table_v10">
+  <file alias="beer/drop_live.png">assets/beer/drop_live.png</file>
+  <file alias="beer/drop_blank.png">assets/beer/drop_blank.png</file>
+  <file alias="actions/dealer_self_0.png">assets/actions/dealer_self_0.png</file>
+  <file alias="actions/dealer_self_1.png">assets/actions/dealer_self_1.png</file>
+  <file alias="actions/dealer_self_2.png">assets/actions/dealer_self_2.png</file>
+  <file alias="actions/dealer_to_player_0.png">assets/actions/dealer_to_player_0.png</file>
+  <file alias="actions/dealer_to_player_1.png">assets/actions/dealer_to_player_1.png</file>
+  <file alias="actions/dealer_to_player_2.png">assets/actions/dealer_to_player_2.png</file>
+  <file alias="actions/player_self_0.png">assets/actions/player_self_0.png</file>
+  <file alias="actions/player_self_1.png">assets/actions/player_self_1.png</file>
+  <file alias="actions/player_self_2.png">assets/actions/player_self_2.png</file>
+  <file alias="actions/player_to_dealer_0.png">assets/actions/player_to_dealer_0.png</file>
+  <file alias="actions/player_to_dealer_1.png">assets/actions/player_to_dealer_1.png</file>
+  <file alias="actions/player_to_dealer_2.png">assets/actions/player_to_dealer_2.png</file>
+  <file alias="dealer/anim.json">assets/dealer/anim.json</file>
+  <file alias="dealer/dealer_0.png">assets/dealer/dealer_0.png</file>
+  <file alias="dealer/dealer_1.png">assets/dealer/dealer_1.png</file>
+  <file alias="dealer/dealer_2.png">assets/dealer/dealer_2.png</file>
+  <file alias="gif/01_CRT.gif">assets/gif/01_CRT.gif</file>
+  <file alias="gif/02_Opening.gif">assets/gif/02_Opening.gif</file>
+  <file alias="gif/03_Lens.gif">assets/gif/03_Lens.gif</file>
+  <file alias="items/health_cell.png">assets/items/health_cell.png</file>
+  <file alias="items/health_cell_empty.png">assets/items/health_cell_empty.png</file>
+  <file alias="items/item_beer.png">assets/items/item_beer.png</file>
+  <file alias="items/item_cigarette.png">assets/items/item_cigarette.png</file>
+  <file alias="items/item_handcuffs.png">assets/items/item_handcuffs.png</file>
+  <file alias="items/item_inverter.png">assets/items/item_inverter.png</file>
+  <file alias="items/item_magnifier.png">assets/items/item_magnifier.png</file>
+  <file alias="items/item_saw.png">assets/items/item_saw.png</file>
+  <file alias="items/muzzle_flash.png">assets/items/muzzle_flash.png</file>
+  <file alias="items/shell_blank.png">assets/items/shell_blank.png</file>
+  <file alias="items/shell_live.png">assets/items/shell_live.png</file>
+  <file alias="items/shotgun.png">assets/items/shotgun.png</file>
+  <file alias="manifest.json">assets/manifest.json</file>
+  <file alias="scene/table.png">assets/scene/table.png</file>
+ </qresource>
+</RCC>

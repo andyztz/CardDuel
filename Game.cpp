@@ -14,6 +14,15 @@ Game::Game(deque<Shell> shells, int playerHealth, int dealerHealth,
     }
 }
 
+void Game::giveStarterItems()
+{
+    // 标准首轮只给玩家四件道具，保留原来的两发配置。
+    for (auto type : {ItemType::Saw, ItemType::Magnifier, ItemType::Handcuffs, ItemType::Cigarette})
+    {
+        playerItems_.stock[static_cast<size_t>(type)] = 1;
+    }
+}
+
 int Game::itemCount(Turn side, ItemType type) const
 {
     const auto& items = side == Turn::Player ? playerItems_ : dealerItems_;

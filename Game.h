@@ -40,6 +40,7 @@ public:
     bool needsReload() const;
     void reload(deque<Shell> shells);
     int itemCount(Turn side, ItemType type) const;
+    void giveStarterItems();
     ItemResult useItem(ItemType type);
     int remainingShells(Shell type) const;
 

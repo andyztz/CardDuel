@@ -1,0 +1,5 @@
+<RCC><qresource prefix="/flipcounter">
+<file alias="housing.png">assets/housing.png</file>
+<file alias="digits.png">assets/digits.png</file>
+<file alias="lights.png">assets/lights.png</file>
+</qresource></RCC>

@@ -53,6 +53,7 @@ RoundResult playRound(mt19937& randomEngine, int playerHealth, int dealerHealth,
                       bool giveItems = false)
 {
     Game game(makeShells(randomEngine, giveItems), playerHealth, dealerHealth, giveItems);
+    if (!giveItems) game.giveStarterItems();
 
     while (!game.isOver())
     {
@@ -79,9 +80,10 @@ RoundResult playRound(mt19937& randomEngine, int playerHealth, int dealerHealth,
         {
             //打印当前道具的使用情况
             cout << "1. 自己  2. 对方\n";
-            for (size_t index = 0; index < itemTypeCount && giveItems; ++index)
+            for (size_t index = 0; index < itemTypeCount; ++index)
             {
                 auto type = static_cast<ItemType>(index);
+                if (!giveItems && !game.itemCount(Turn::Player, type)) continue;
                 cout << index + 3 << ". " << itemCatalog()[index]->name()
                      << " × " << game.itemCount(Turn::Player, type) << '\n';
             }
@@ -94,7 +96,7 @@ RoundResult playRound(mt19937& randomEngine, int playerHealth, int dealerHealth,
                 return RoundResult::Quit;
             }
 
-            if (giveItems && input.size() == 1 && input[0] >= '3' && input[0] <= '8')
+            if (input.size() == 1 && input[0] >= '3' && input[0] <= '8')
             {
                 auto type = static_cast<ItemType>(input[0] - '3');
                 if (!useAndAnnounce(game, type, actorName).used)
@@ -196,8 +198,8 @@ RoundResult playEndlessMode(mt19937& randomEngine)
     while (true)
     {
         cout << "\n【无尽模式 第 " << roundsWon + 1 << " 轮】\n";
-        const int health = min(roundsWon, 2) + 2;
-        RoundResult result = playRound(randomEngine, health, health, roundsWon >= 1);
+        const int health = roundsWon == 0 ? 3 : 4;
+        RoundResult result = playRound(randomEngine, health, health, true);
 
         if (result == RoundResult::Quit)
         {

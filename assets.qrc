@@ -1,0 +1,23 @@
+<RCC>
+    <qresource prefix="/">
+        <file>assets/table_bg.png</file>
+        <file>assets/dealer_idle_0.png</file>
+        <file>assets/dealer_idle_1.png</file>
+        <file>assets/dealer_idle_2.png</file>
+        <file>assets/dealer_shoot.png</file>
+        <file>assets/dealer_hit.png</file>
+        <file>assets/dealer_grin.png</file>
+        <file>assets/shotgun.png</file>
+        <file>assets/shell_live.png</file>
+        <file>assets/shell_blank.png</file>
+        <file>assets/health_cell.png</file>
+        <file>assets/health_cell_empty.png</file>
+        <file>assets/item_magnifier.png</file>
+        <file>assets/item_saw.png</file>
+        <file>assets/item_beer.png</file>
+        <file>assets/item_cigarette.png</file>
+        <file>assets/item_handcuffs.png</file>
+        <file>assets/item_inverter.png</file>
+        <file>assets/muzzle_flash.png</file>
+    </qresource>
+</RCC>
